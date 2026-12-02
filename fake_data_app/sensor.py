@@ -3,7 +3,7 @@
 # pylint: disable="too-few-public-methods"
 
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 
@@ -13,21 +13,29 @@ class VisitSensor:
     blablabla
     """
 
-    def __init__(self, agv_visit: int, std_visit: int) -> None:
+    def __init__(
+        self,
+        agv_visit: int,
+        std_visit: int,
+        perc_break: float = 0.015,
+        perc_malfunction: float = 0.035,
+    ) -> None:
         """
         Initialize sensor
         """
         self.agv_visit = agv_visit
         self.std_visit = std_visit
+        self.perc_break = perc_break
+        self.perc_malfunction = perc_malfunction
 
-    def simulate_visit(self, businesse_date: date) -> int:
+    def simulate_visit_count(self, business_date: date) -> int:
         """
         blablabla
         """
 
-        np.random.seed(seed=businesse_date.toordinal())
+        np.random.seed(seed=business_date.toordinal())
 
-        week_day = businesse_date.weekday()
+        week_day = business_date.weekday()
 
         visit = np.random.normal(self.agv_visit, self.std_visit)
         if week_day == 2:
@@ -42,6 +50,26 @@ class VisitSensor:
 
         return np.floor(visit)
 
+    def get_visit_count(self, business_date: date) -> int:
+        """
+        blablabla
+        """
+        np.random.seed(seed=business_date.toordinal())
+
+        proba_malfunction = np.random.random()
+
+        if proba_malfunction < self.perc_break:
+            print("break")
+            return 0
+
+        visit = self.simulate_visit_count(business_date)
+
+        if proba_malfunction < self.perc_malfunction:
+            print("malfunction")
+            visit = np.floor(visit * 0.2)
+
+        return visit
+
 
 if __name__ == "__main__":
     print(sys.argv)
@@ -51,4 +79,9 @@ if __name__ == "__main__":
         year, month, day = 2026, 12, 1
     query_date = date(year, month, day)
     capteur = VisitSensor(agv_visit=1_500, std_visit=150)
-    print(capteur.simulate_visit(query_date))
+
+    init_date = date(2026, 1, 1)
+    while init_date < date(2026, 12, 4):
+        init_date += timedelta(days=1)
+        visit_count = capteur.get_visit_count(init_date)
+        print(init_date, visit_count)
