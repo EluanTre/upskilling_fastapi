@@ -1,7 +1,8 @@
 #!/home/lrcom/data_upskilling/upskilling_fastapi/.venv/bin/python3
-#pylint: disable="missing-module-docstring"
-#pylint: disable="too-few-public-methods"
+# pylint: disable="missing-module-docstring"
+# pylint: disable="too-few-public-methods"
 
+import sys
 from datetime import date
 
 import numpy as np
@@ -43,5 +44,11 @@ class VisitSensor:
 
 
 if __name__ == "__main__":
+    print(sys.argv)
+    if len(sys.argv) > 1:
+        year, month, day = [int(i) for i in sys.argv[1].split("-")]
+    else:
+        year, month, day = 2026, 12, 1
+    query_date = date(year, month, day)
     capteur = VisitSensor(agv_visit=1_500, std_visit=150)
-    print(capteur.simulate_visit(date(year=2026, month=12, day=1)))
+    print(capteur.simulate_visit(query_date))
